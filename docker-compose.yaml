@@ -1,0 +1,17 @@
+services:
+  db:
+    image: postgres:16-alpine
+    container_name: flashcards_postgres
+    restart: unless-stopped
+    env_file:
+      - .env
+    ports:
+      - "${POSTGRES_PORT}:5432"
+    volumes:
+      # Persistance des données (ne pas perdre ta BDD si tu éteins Docker)
+      - postgres_data:/var/lib/postgresql/data
+      # Exécution automatique du script au tout premier lancement
+      - ./db/init.sql:/docker-entrypoint-initdb.d/init.sql:ro
+
+volumes:
+  postgres_data:
