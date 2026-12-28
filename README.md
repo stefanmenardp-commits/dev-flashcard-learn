@@ -33,9 +33,9 @@ L'apprentissage se représente sous une forme de **session libre**, sans contrai
 La méthode de flashcard reprend le fonctionnement commun, avec :
 - Affichage d'une carte avec le mot en Anglais
     - Possibilité d'écouter la prononciation du mot
-- Saisie de la traduction en Français
-- Affichage des réponses
-- Validation du mot ou non et passage au suivant
+- Réflexion de l'utilisateur réfléchit
+- Affichage de la traduction
+- Validation de la connaissance du mot par l'utilisateur via bouton
 
 A propos du classement des mots, reprise en partie de la méthode Leitner :
 - 5 niveaux possibles
@@ -60,7 +60,6 @@ Pour apporter une flexibilité, il est possible de visualiser, filtrer et recher
 # Architecture BDD
 
 En suivant les fonctionnalités souhaitées, l'architecture n'est pas complexe, voici le diagramme entité relation (Entity Relationship Diagram : ERD) :
-
 
 Cardinalités numériques pour les liaisons entre entité : 
 
@@ -91,12 +90,12 @@ flashcard-app/
 ├── requirements.txt            # Liste des dépendances Python (fastapi, uvicorn, sqlalchemy, pandas...)
 ├── README.md                   # Ta documentation
 │
+├──  db/                # Ajout de données statiques dans la BDD PostGre dès l'exécution du contenur (Utile seulement au début)
+│   └── init.sql        # Fichier pour insérer des données statiques
 ├── backend/                    # === TOUT LE CODE PYTHON / FASTAPI ===
 │   ├── __init__.py
 │   ├── main.py                 # Point d'entrée de FastAPI (déclare l'app, les routes HTML et API) - Chef d'orchestre, aucune logique métier
 │   ├── core/                   # Comprend les fichiers de configuration et de base de données (models_sql, connexion à la base de donnée, etc.)
-│   │   ├──  db/                # Ajout de données statiques dans la BDD PostGre dès l'exécution du contenur (Utile seulement au début)
-│   │       └── init.sql        # Fichier pour insérer des données statiques
 │   │   ├── __init__.py
 │   │   ├── database.py         # Connexion à PostgreSQL (SQLAlchemy engine & session)
 │   │   └── models_sql.py       # Modèles BDD sous Python (les tables PostgreSQL : Vocabulaire, Traductions...)
@@ -109,7 +108,7 @@ flashcard-app/
 │   │   ├── import_data.py      # Import Excel/CSV + formulaire d'ajout individuel
 │   │   └── session_cart.py          # Logique Flashcard (tirage pondéré, validation +1 / reset 1, stats)
 │   │
-│   └── services/               # Logique métier pure (pour garder les routers propres)
+│   └── services/               # Logique métier pure (pour garder les routers propres, ne pas alourdir le code)
 │       ├── __init__.py
 │       ├── leitner_method.py          # Algorithme de pondération et règles des 5 niveaux
 │       └── file_parser.py      # Lecture Excel/Spreadsheet avec pandas/openpyxl
@@ -119,12 +118,12 @@ flashcard-app/
     │   ├── base.html           # Structure commune (Navbar, import Tailwind CSS, Footer)
     │   ├── index.html          # Tableau de bord / Suivi de progression (nb mots par niveau)
     │   ├── flashcard.html      # Interface d'apprentissage (carte, audio, saisie, validation)
-    │   ├── vocabulary.html     # Liste des mots, recherche, filtre par niveau, édition/suppression
+    │   ├── word.html           # Liste des mots, recherche, filtre par niveau, édition/suppression
     │   └── import.html         # Formulaire d'ajout unitaire + zone d'upload Excel/CSV
     │
     └── static/                 # Fichiers statiques (JS, CSS custom, images/icônes)
         ├── js/
         │   ├── flashcard.js    # Appels API (fetch) pour la session, synthèse vocale (Web Speech API)
-        │   └── vocabulary.js   # Appels API pour filtrer, modifier, supprimer sans recharger la page
+        │   └── word.js         # Appels API pour filtrer, modifier, supprimer sans recharger la page
         └── css/
             └── custom.css      # Petits styles en plus de Tailwind si besoin (ex: animation retournement carte)

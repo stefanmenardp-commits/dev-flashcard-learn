@@ -16,14 +16,27 @@ Base.metadata.create_all(bind=engine)
 app = FastAPI(title="Flashcard App")
 
 # Connexion des fichiers statiques (JS/CSS) et des templates HTML
-# app.mount("/static", StaticFiles(directory="frontend/static"), name="static")
+app.mount("/static", StaticFiles(directory="frontend/static"), name="static")
 templates = Jinja2Templates(directory="frontend/templates")
 
-# Route pour afficher la page d'accueil
+# Route pour afficher la page d'accueil et les autres pages
     # Déclare une route HTTP GET à l’adresse /. Quand un navigateur demande la page d’accueil, FastAPI appelle la fonction juste en dessous.
 @app.get("/")
 def home(request: Request):
-    return templates.TemplateResponse("index.html", {"request": request})
+    return templates.TemplateResponse(request=request, name="index.html")
+    # Déclare une route http pour débuter les révisions
+@app.get("/flashcard")
+def flashcard_page(request: Request):
+    return templates.TemplateResponse(request=request, name="flashcard.html")
+    # 
+@app.get("/vocabulary")
+def vocabulary_page(request: Request):
+    return templates.TemplateResponse(request=request, name="word.html")
+
+@app.get("/import")
+def import_page(request: Request):
+    return templates.TemplateResponse(request=request, name="import.html")
+
 
 # Routes disponibles correspondant à des fonctionnalités de l'application
 app.include_router(words.router)

@@ -9,16 +9,16 @@
 # func : donne accès aux fonctions SQL natives dans SQLAlchemy (ici func.lower() pour mettre en minuscules côté PostgreSQL).
 # Session : le type Python représentant une session de travail avec la base de données.
 # Imports locaux : get_db (connexion BDD), Translation et Vocabulary (tes tables SQLAlchemy), WordCreate et WordResponse (tes schémas Pydantic).
-    # 
+    # parse_vocabulary_file (script pour mener le parsing du fichier importé)
 
 from fastapi import APIRouter, Depends, File, HTTPException, UploadFile, status
 from sqlalchemy import func
 from sqlalchemy.orm import Session
 
 from backend.core.database import get_db
-from backend.models import Translation, Vocabulary
+from backend.core.models_sql import Translation, Vocabulary
 from backend.models.schemas import WordCreate, WordResponse
-from backend.services.file_parser import parse_vocabulary_file
+from backend.services.file_parser import parse_vocabulary_file, make_key
 
 # Création du routeur
 router = APIRouter(
@@ -114,6 +114,8 @@ def add_single_word(payload: WordCreate, db: Session = Depends(get_db)):
 # Déclaration de la route POST pour l'import de donnée via fichier (.csv ou .xlsx)
 # async def : nécessaire car la lecture du fichier uploadé (await file.read()) est asynchrone.
 @router.post("/file", status_code=status.HTTP_201_CREATED)
+    # Récupération du fichier envoyé par l'utilisateur
+    # Connexion à la DB
 async def import_words_from_file(
     file: UploadFile = File(...),
     db: Session = Depends(get_db),
@@ -136,18 +138,19 @@ async def import_words_from_file(
             detail=str(exc),
         )
 
-    # 3. Insérer chaque mot non présent en base
+    # 3. Charger en mémoire toutes les paires (mot, traductions) déjà en base
+    existing_words = db.query(Vocabulary).all()
+    seen_keys = {
+        make_key(w.lang_1_word, [t.lang_2_word for t in w.translations])
+        for w in existing_words
+    }
+
     added = 0
     skipped = []
 
     for row in rows:
-        # Vérification des doublons (insensible à la casse, comme dans add_single_word)
-        existing = (
-            db.query(Vocabulary)
-            .filter(func.lower(Vocabulary.lang_1_word) == row["lang_1_word"].lower())
-            .first()
-        )
-        if existing:
+        key = make_key(row["lang_1_word"], row["lang_2_word"])
+        if key in seen_keys:
             skipped.append({
                 "line": row["line"],
                 "word": row["lang_1_word"],
@@ -163,6 +166,7 @@ async def import_words_from_file(
         )
         new_word.translations = [Translation(lang_2_word=t) for t in row["lang_2_word"]]
         db.add(new_word)
+        seen_keys.add(key)  # <-- évite les doublons à l'intérieur du même CSV
         added += 1
 
     # 4. Sauvegarder tout d'un coup en base

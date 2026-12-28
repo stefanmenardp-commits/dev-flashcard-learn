@@ -34,7 +34,9 @@
         </div>
         <div>
           <label class="block text-sm font-medium text-slate-700 mb-1">Tag</label>
-          <input id="tag" required class="w-full border border-slate-300 rounded-lg px-3 py-2 text-sm" placeholder="ex: Nom" />
+            <select id="tag" required class="w-full border border-slate-300 rounded-lg px-3 py-2 text-sm bg-white">
+              <option value="">Choisir un tag...</option>
+            </select>
         </div>
         <div>
           <label class="block text-sm font-medium text-slate-700 mb-1">Détail (optionnel)</label>
@@ -50,7 +52,7 @@
     <!-- Import fichier -->
     <section class="bg-white border border-slate-200 rounded-2xl p-6 flex flex-col">
       <h2 class="text-lg font-bold text-slate-900 mb-2">Importer un fichier (.xlsx / .csv)</h2>
-      <p class="text-xs text-slate-500 mb-4">Colonnes requises : <code>lang_1_word</code>, <code>lang_2_word</code>, <code>tag</code>.</p>
+      <p class="text-xs text-slate-500 mb-4">Colonnes requises : <code>lang_1_word</code>, <code>lang_2_word</code>, <code>detail</code>, <code>tag</code>.</p>
 
       <form id="file-import-form" class="flex-1 flex flex-col gap-4">
         <label class="dropzone flex-1 flex flex-col items-center justify-center p-8 text-center cursor-pointer">
@@ -120,6 +122,27 @@
         fileResult.textContent = data.detail || "Erreur lors de l'import.";
       }
     });
+
+    const elTag = document.getElementById("tag");
+
+    async function loadTags() {
+      const res = await fetch("/api/words/tags");
+      if (!res.ok) {
+        console.error("Erreur lors du chargement des tags");
+        return;
+      }
+      const tags = await res.json();
+
+      elTag.innerHTML = `<option value="">Choisir un tag...</option>`;
+      tags.forEach((tag) => {
+        const option = document.createElement("option");
+        option.value = tag;
+        option.textContent = tag;
+        elTag.appendChild(option);
+      });
+    }
+
+    loadTags();
   </script>
 </body>
 </html>

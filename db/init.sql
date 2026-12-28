@@ -10,8 +10,8 @@ CREATE TABLE IF NOT EXISTS vocabulary (
 );
 
 -- Index unique insensible à la casse (empêche "Apple" et "apple")
-CREATE UNIQUE INDEX IF NOT EXISTS idx_unique_en_word 
-ON vocabulary (LOWER(lang_1_word));
+CREATE UNIQUE INDEX IF NOT EXISTS ix_vocabulary_lang_1_word 
+CREATE INDEX ix_vocabulary_lang_1_word ON vocabulary (lang_1_word);
 
 -- 2. Table des traductions françaises
 CREATE TABLE IF NOT EXISTS translations (

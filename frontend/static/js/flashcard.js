@@ -1,6 +1,6 @@
 // Adapte ces deux URLs si tu nommes différemment les routes de ton routeur session
-const SESSION_NEXT_URL = "/api/session/next";
-const SESSION_ANSWER_URL = "/api/session/answer";
+const SESSION_NEXT_URL = "/api/session_cart/next";
+// const SESSION_ANSWER_URL = "/api/session_cart/answer";
 
 let currentWord = null;
 let isFlipped = false;
@@ -78,7 +78,7 @@ async function loadNextWord() {
 async function sendAnswer(isCorrect) {
   if (!currentWord) return;
   try {
-    const res = await fetch(SESSION_ANSWER_URL, {
+    const res = await fetch(`/api/session_cart/${currentWord.id}/answer`, {
       method: "POST",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({ word_id: currentWord.id, is_correct: isCorrect }),

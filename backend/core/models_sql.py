@@ -1,12 +1,12 @@
 from sqlalchemy import Column, Integer, String, ForeignKey, DateTime, func
 from sqlalchemy.orm import relationship
-from ..database import Base
+from backend.core.database import Base
 
 class Vocabulary(Base):
     __tablename__ = "vocabulary"
 
     id = Column(Integer, primary_key=True, index=True)
-    lang_1_word = Column(String, unique=True, index=True, nullable=False)
+    lang_1_word = Column(String, unique=False, index=True, nullable=False)
     level = Column(Integer, default=1)
     tag = Column(String, nullable=False)
     detail = Column(String, nullable=True)

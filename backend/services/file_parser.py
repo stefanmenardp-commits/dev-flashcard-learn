@@ -31,11 +31,11 @@ def parse_vocabulary_file(filename: str, content: bytes) -> list[dict[str, Any]]
     for index, row in df.iterrows():
         line_number = index + 2  # +2 car ligne 1 = en-tête dans Excel
 
-        en_word = str(row["lang_1_word"]).strip() if row["lang_1_word"] is not None else ""
+        lang_1_word = str(row["lang_1_word"]).strip() if row["lang_1_word"] is not None else ""
         raw_translations = str(row["lang_2_word"]).strip() if row["lang_2_word"] is not None else ""
         tag = str(row["tag"]).strip() if row["tag"] is not None else ""
 
-        if not en_word or not raw_translations or not tag:
+        if not lang_1_word or not raw_translations or not tag:
             continue  # ignore les lignes incomplètes
 
         translations = [t.strip() for t in raw_translations.split(";") if t.strip()]
@@ -54,7 +54,7 @@ def parse_vocabulary_file(filename: str, content: bytes) -> list[dict[str, Any]]
         parsed_rows.append(
             {
                 "line": line_number,
-                "lang_1_word": en_word,
+                "lang_1_word": lang_1_word,
                 "lang_2_word": translations,
                 "tag": tag,
                 "detail": detail,
@@ -63,3 +63,10 @@ def parse_vocabulary_file(filename: str, content: bytes) -> list[dict[str, Any]]
         )
 
     return parsed_rows
+
+# Fonction pour créer une clé unique entre le mot lang_1_word et les traductions lang_2_word
+def make_key(word: str, translations: list[str]) -> tuple[str, tuple[str, ...]]:
+    return (
+        word.strip().lower(),
+        tuple(sorted(t.strip().lower() for t in translations if t.strip())),
+    )
