@@ -80,6 +80,7 @@ L'objectif était de pratiquer le SGBD PostGre, ainsi que mettre en place un env
 
 # Arborescence du projet
 
+```text
 flashcard-app/
 │
 ├── .env                        # Variables secrètes (mot de passe BDD, URL...) - NE PAS PUSH sur Git
@@ -127,3 +128,4 @@ flashcard-app/
         │   └── word.js         # Appels API pour filtrer, modifier, supprimer sans recharger la page
         └── css/
             └── custom.css      # Petits styles en plus de Tailwind si besoin (ex: animation retournement carte)
+```
