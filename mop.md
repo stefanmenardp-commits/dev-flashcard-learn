@@ -32,6 +32,14 @@ A lancer depuis le dossier ou se trouve le fichier "docker-compose.yaml"
     - Reconstruit une nouvelle version des images de tous les services avec "build" dans le docker-compose.yaml
 - docker compose up -d --build
     - Lance les conteneurs ET reconstruit une nouvelle versions des images de tous les services
+- docker stop nom_conteneur_1 nom_conteneur_2
+    - Stopper l'activité d'un conteneur spécifique ou plusieurs
+- docker stop $(docker ps -q)
+    - Stopper tous les conteneurs actifs
+- docker start nom_conteneur_1 nom_conteneur_2
+    - Démarrer un conteneur spécifique ou plusieurs
+- docker start $(docker ps -a -q)
+    - Démarrer tous les conteneurs stoppés
 
 ## Commandes - Surveiller et débugger
 
