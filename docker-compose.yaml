@@ -2,6 +2,11 @@ services:
   db:
     image: postgres:16-alpine
     container_name: flashcards_postgres
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U $${POSTGRES_USER} -d $${POSTGRES_DB}"]
+      interval: 5s
+      timeout: 5s
+      retries: 5
     restart: unless-stopped
     env_file:
       - .env
@@ -12,6 +17,21 @@ services:
       - postgres_data:/var/lib/postgresql/data
       # Exécution automatique du script au tout premier lancement
       - ./db/init.sql:/docker-entrypoint-initdb.d/init.sql:ro
+
+  api:
+    build: .
+    container_name: flashcard_api
+    restart: unless-stopped
+    ports:
+      - "8000:8000"
+    env_file:
+      - .env
+    volumes:
+      # Permet le rechargement automatique (--reload) quand tu modifies ton code en local
+      - .:/app
+    depends_on:
+      db:
+        condition: service_healthy
 
 volumes:
   postgres_data:

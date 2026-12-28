@@ -1,0 +1,126 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Flashcards — Vocabulaire</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="stylesheet" href="/static/css/custom.css" />
+</head>
+<body class="min-h-screen flex flex-col">
+  <header class="bg-white border-b border-slate-200">
+    <nav class="max-w-5xl mx-auto px-4 h-16 flex items-center justify-between">
+      <a href="/" class="text-lg font-bold text-indigo-600">Flashcards</a>
+      <div class="flex gap-6 text-sm font-medium text-slate-600">
+        <a href="/flashcard" class="hover:text-indigo-600">Réviser</a>
+        <a href="/vocabulary" class="text-indigo-600">Vocabulaire</a>
+        <a href="/import" class="hover:text-indigo-600">Importer</a>
+      </div>
+    </nav>
+  </header>
+
+  <main class="max-w-5xl mx-auto px-4 py-10 flex-1 w-full fade-in">
+    <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 mb-6">
+      <h1 class="text-2xl font-bold text-slate-900">Vocabulaire</h1>
+      <a href="/import" class="bg-indigo-600 text-white px-4 py-2 rounded-lg text-sm font-medium hover:bg-indigo-700 text-center">
+        + Ajouter / Importer
+      </a>
+    </div>
+
+    <!-- Filtres -->
+    <div class="bg-white border border-slate-200 rounded-xl p-4 mb-6 grid grid-cols-1 md:grid-cols-3 gap-3">
+      <input id="filter-search" type="text" placeholder="Rechercher un mot..." class="border border-slate-300 rounded-lg px-3 py-2 text-sm" />
+      <select id="filter-tag" class="border border-slate-300 rounded-lg px-3 py-2 text-sm"> 
+        <option value="">Tous les tags</option> 
+      </select>      
+      <select id="filter-level" class="border border-slate-300 rounded-lg px-3 py-2 text-sm">
+        <option value="">Tous les niveaux</option>
+        <option value="1">Niveau 1</option>
+        <option value="2">Niveau 2</option>
+        <option value="3">Niveau 3</option>
+        <option value="4">Niveau 4</option>
+        <option value="5">Niveau 5</option>
+        <option value="6">Niveau 6 (appris)</option>
+      </select>
+    </div>
+
+    <!-- Tableau -->
+    <div class="bg-white border border-slate-200 rounded-xl overflow-x-auto table-scroll">
+      <table class="w-full text-sm text-left">
+        <thead class="bg-slate-50 border-b border-slate-200 text-slate-600">
+          <tr>
+            <th class="px-4 py-3 font-semibold">Mot</th>
+            <th class="px-4 py-3 font-semibold">Traduction(s)</th>
+            <th class="px-4 py-3 font-semibold">Tag</th>
+            <th class="px-4 py-3 font-semibold">Détails</th>
+            <th class="px-4 py-3 font-semibold">Niveau</th>
+            <th class="px-4 py-3 font-semibold text-right">Actions</th>
+          </tr>
+        </thead>
+        <tbody id="vocab-tbody" class="divide-y divide-slate-100"></tbody>
+      </table>
+      <p id="vocab-empty" class="hidden text-center text-slate-500 py-8 text-sm">Aucun mot trouvé.</p>
+    </div>
+  </main>
+
+<div id="edit-modal" class="hidden fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4">
+  <div class="w-full max-w-md rounded-xl bg-white p-6 shadow-xl">
+    <h2 class="mb-4 text-lg font-semibold text-slate-900">Modifier le mot</h2>
+
+    <form id="edit-form" class="space-y-4">
+      <input type="hidden" id="edit-id" />
+
+      <div>
+        <label for="edit-word" class="block text-sm font-medium text-slate-700">Mot en anglais</label>
+        <input id="edit-word" type="text" required
+          class="mt-1 w-full rounded-lg border border-slate-300 px-3 py-2 text-sm focus:border-blue-500 focus:outline-none" />
+      </div>
+
+      <div>
+        <label for="edit-translations" class="block text-sm font-medium text-slate-700">
+          Traduction(s) <span class="font-normal text-slate-400">(séparées par des virgules)</span>
+        </label>
+        <input id="edit-translations" type="text" required
+          class="mt-1 w-full rounded-lg border border-slate-300 px-3 py-2 text-sm focus:border-blue-500 focus:outline-none" />
+      </div>
+
+      <div class="grid grid-cols-2 gap-3">
+        <div>
+          <label for="edit-tag" class="block text-sm font-medium text-slate-700">Tag</label>
+            <select id="edit-tag"
+              class="mt-1 w-full rounded-lg border border-slate-300 px-3 py-2 text-sm focus:border-blue-500 focus:outline-none">
+              <option value="">Aucun tag</option>
+            </select>
+        </div>
+        <div>
+          <label for="edit-level" class="block text-sm font-medium text-slate-700">Niveau</label>
+          <input id="edit-level" type="number" min="1"
+            class="mt-1 w-full rounded-lg border border-slate-300 px-3 py-2 text-sm focus:border-blue-500 focus:outline-none" />
+        </div>
+      </div>
+
+      <div>
+        <label for="edit-detail" class="block text-sm font-medium text-slate-700">Détail (optionnel)</label>
+        <textarea id="edit-detail" rows="2"
+          class="mt-1 w-full rounded-lg border border-slate-300 px-3 py-2 text-sm focus:border-blue-500 focus:outline-none"></textarea>
+      </div>
+
+      <p id="edit-error" class="hidden text-sm text-red-600"></p>
+
+      <div class="flex justify-end gap-2 pt-2">
+        <button type="button" id="edit-cancel"
+          class="rounded-lg border border-slate-300 px-4 py-2 text-sm text-slate-700 hover:bg-slate-50">
+          Annuler
+        </button>
+        <button type="submit"
+          class="rounded-lg bg-blue-600 px-4 py-2 text-sm font-medium text-white hover:bg-blue-700">
+          Enregistrer
+        </button>
+      </div>
+    </form>
+  </div>
+</div>
+
+  <script src="/static/js/word.js"></script>
+</body>
+</html>

@@ -1,0 +1,141 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Flashcards — Accueil</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="stylesheet" href="/static/css/custom.css" />
+</head>
+<body class="min-h-screen flex flex-col">
+  <header class="bg-white border-b border-slate-200">
+    <nav class="max-w-5xl mx-auto px-4 h-16 flex items-center justify-between">
+      <a href="/" class="text-lg font-bold text-indigo-600">Flashcards</a>
+      <div class="flex gap-6 text-sm font-medium text-slate-600">
+        <a href="/flashcard" class="hover:text-indigo-600">Réviser</a>
+        <a href="/vocabulary" class="hover:text-indigo-600">Vocabulaire</a>
+        <a href="/import" class="hover:text-indigo-600">Importer</a>
+      </div>
+    </nav>
+  </header>
+
+  <main class="max-w-5xl mx-auto px-4 py-12 flex-1 w-full fade-in">
+    <div class="text-center mb-12">
+      <h1 class="text-3xl font-bold text-slate-900 mb-3">Apprends ton vocabulaire avec Leitner</h1>
+      <p class="text-slate-600 max-w-xl mx-auto">
+        Révise tes mots chaque jour selon leur niveau de maîtrise, importe des listes Excel/CSV et gère ton dictionnaire.
+      </p>
+    </div>
+
+    <!-- Statistiques -->
+    <section class="mb-8">
+      <h2 class="text-lg font-semibold text-slate-800 mb-4">Statistiques</h2>
+
+      <!-- 4 cartes principales -->
+      <div class="grid grid-cols-2 md:grid-cols-4 gap-4 mb-6">
+        <div class="bg-white border border-slate-200 rounded-xl p-4">
+          <p class="text-xs font-medium text-slate-500 uppercase">Total des mots</p>
+          <p id="stat-total" class="mt-1 text-2xl font-bold text-slate-800">—</p>
+        </div>
+
+        <div class="bg-white border border-slate-200 rounded-xl p-4">
+          <p class="text-xs font-medium text-slate-500 uppercase">Mots appris (niv. 6)</p>
+          <p id="stat-learned" class="mt-1 text-2xl font-bold text-emerald-600">—</p>
+        </div>
+
+        <div class="bg-white border border-slate-200 rounded-xl p-4">
+          <p class="text-xs font-medium text-slate-500 uppercase">Révisés aujourd'hui</p>
+          <p id="stat-reviewed" class="mt-1 text-2xl font-bold text-indigo-600">—</p>
+        </div>
+
+        <div class="bg-white border border-slate-200 rounded-xl p-4">
+          <p class="text-xs font-medium text-slate-500 uppercase">Restants aujourd'hui</p>
+          <p id="stat-remaining" class="mt-1 text-2xl font-bold text-amber-600">—</p>
+        </div>
+      </div>
+
+      <!-- Répartition par niveau -->
+      <div class="bg-white border border-slate-200 rounded-xl p-5">
+        <h3 class="text-sm font-semibold text-slate-700 mb-4">Répartition par niveau</h3>
+        <div id="stats-by-level" class="space-y-3">
+          <p class="text-sm text-slate-400">Chargement...</p>
+        </div>
+      </div>
+    </section>
+
+    <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+      <a href="/flashcard" class="bg-white border border-slate-200 rounded-2xl p-6 shadow-sm hover:border-indigo-400 transition">
+        <h2 class="text-lg font-semibold text-slate-900 mb-2">Session de révision</h2>
+        <p class="text-sm text-slate-600 mb-4">Lance une session pondérée avec prononciation audio et retournement 3D.</p>
+        <span class="text-sm font-medium text-indigo-600">Commencer &rarr;</span>
+      </a>
+
+      <a href="/vocabulary" class="bg-white border border-slate-200 rounded-2xl p-6 shadow-sm hover:border-indigo-400 transition">
+        <h2 class="text-lg font-semibold text-slate-900 mb-2">Gérer le vocabulaire</h2>
+        <p class="text-sm text-slate-600 mb-4">Recherche, filtre par tag ou niveau, modifie, supprime ou réinitialise tes mots.</p>
+        <span class="text-sm font-medium text-indigo-600">Ouvrir &rarr;</span>
+      </a>
+
+      <a href="/import" class="bg-white border border-slate-200 rounded-2xl p-6 shadow-sm hover:border-indigo-400 transition">
+        <h2 class="text-lg font-semibold text-slate-900 mb-2">Importer des mots</h2>
+        <p class="text-sm text-slate-600 mb-4">Ajoute un mot à l'unité ou importe un fichier .xlsx / .csv en masse.</p>
+        <span class="text-sm font-medium text-indigo-600">Importer &rarr;</span>
+      </a>
+    </div>
+  </main>
+
+<script>
+  //Script JS
+  async function loadStats() {
+    try {
+      const res = await fetch("/api/session_cart/stats");
+      if (!res.ok) {
+        console.error("Erreur lors du chargement des stats");
+        return;
+      }
+      const data = await res.json();
+
+      document.getElementById("stat-total").textContent = data.total_words;
+      document.getElementById("stat-learned").textContent = data.learned_words;
+      document.getElementById("stat-reviewed").textContent = data.reviewed_today;
+      document.getElementById("stat-remaining").textContent = data.remaining_today;
+
+      const container = document.getElementById("stats-by-level");
+      container.innerHTML = "";
+
+      const total = data.total_words || 1; // évite la division par 0
+      const colors = {
+        1: "bg-rose-500",
+        2: "bg-orange-500",
+        3: "bg-amber-500",
+        4: "bg-sky-500",
+        5: "bg-indigo-500",
+        6: "bg-emerald-500",
+      };
+
+      for (let level = 1; level <= 6; level++) {
+        const count = data.by_level[level] ?? 0;
+        const percent = Math.round((count / total) * 100);
+        const label = level === 6 ? `Niveau ${level} (appris)` : `Niveau ${level}`;
+
+
+        const row = document.createElement("div");
+        row.className = "flex items-center gap-3 text-sm";
+        row.innerHTML = `
+          <span class="w-16 font-medium text-slate-600">${label}</span>
+          <div class="flex-1 bg-slate-100 rounded-full h-3 overflow-hidden">
+            <div class="${colors[level]} h-3 rounded-full transition-all" style="width: ${percent}%"></div>
+          </div>
+          <span class="w-16 text-right text-slate-600">${count} (${percent}%)</span>
+        `;
+        container.appendChild(row);
+      }
+    } catch (err) {
+      console.error("Erreur réseau :", err);
+    }
+  }
+
+  loadStats();
+</script>
+</body>
+</html>
