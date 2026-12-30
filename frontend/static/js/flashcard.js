@@ -75,15 +75,25 @@ async function loadNextWord() {
   }
 }
 
+const FLIP_DELAY_MS = 100; // Adapte cette valeur à la durée de ta transition CSS (en ms)
+
 async function sendAnswer(isCorrect) {
   if (!currentWord) return;
+
+  // 1. On retourne la carte tout de suite (ça désactive aussi les boutons)
+  setFlipped(false);
+
   try {
+    // 2. On envoie la réponse au backend
     const res = await fetch(`/api/session_cart/${currentWord.id}/answer`, {
       method: "POST",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({ word_id: currentWord.id, is_correct: isCorrect }),
     });
     if (!res.ok) throw new Error("Erreur lors de la validation.");
+
+    // 3. On attend la fin de l'animation de retournement avant d'afficher le mot suivant
+    await new Promise((resolve) => setTimeout(resolve, FLIP_DELAY_MS));
     await loadNextWord();
   } catch (err) {
     console.error(err);
